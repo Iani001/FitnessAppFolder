@@ -1,0 +1,6 @@
+version: 2
+authtoken: 31jjZwWX8Dek0wDfcu4WaP3QVv7_29FPQbPC1iN1WG4tqypib
+tunnels:
+  fitnessapp:
+    addr: 5000
+    proto: http
