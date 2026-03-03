@@ -2,7 +2,7 @@ const db = require('../models/db');
 
 exports.logActivity = async (req, res, next) => {
   try {
-    const { activity_type, duration, distance, calories_burned, notes } = req.body;
+    const { activity_type, duration, distance, calories_burned, description } = req.body;
     const userId = req.user.user_id;
     
     // Validate required fields
@@ -14,11 +14,11 @@ exports.logActivity = async (req, res, next) => {
     
     const result = await db.query(
       `INSERT INTO activity_log 
-        (user_id, activity_type, duration, distance, calories_burned, notes) 
+        (user_id, activity_type, duration, distance, calories_burned, description) 
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
       [userId, activity_type, duration, distance || null, 
-       calories_burned || null, notes || null]
+       calories_burned || null, description || null]
     );
     
     res.status(201).json(result.rows[0]);
@@ -33,10 +33,10 @@ exports.getUserActivities = async (req, res, next) => {
     
     const result = await db.query(
       `SELECT activity_id, activity_type, duration, distance, 
-              calories_burned, notes, activity_date 
+              calories_burned, description, timestamp 
        FROM activity_log 
        WHERE user_id = $1 
-       ORDER BY activity_date DESC`,
+       ORDER BY timestamp DESC`,
       [userId]
     );
     
@@ -71,16 +71,16 @@ exports.getActivityById = async (req, res, next) => {
 exports.updateActivity = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { activity_type, duration, distance, calories_burned, notes } = req.body;
+    const { activity_type, duration, distance, calories_burned, description } = req.body;
     const userId = req.user.user_id;
     
     const result = await db.query(
       `UPDATE activity_log 
        SET activity_type = $1, duration = $2, distance = $3, 
-           calories_burned = $4, notes = $5, updated_at = NOW()
+           calories_burned = $4, description = $5, updated_at = NOW()
        WHERE activity_id = $6 AND user_id = $7
        RETURNING *`,
-      [activity_type, duration, distance, calories_burned, notes, id, userId]
+      [activity_type, duration, distance, calories_burned, description, id, userId]
     );
     
     if (result.rows.length === 0) {
@@ -131,11 +131,11 @@ exports.getActivitySummary = async (req, res, next) => {
         SUM(calories_burned) as total_calories,
         SUM(distance) as total_distance,
         activity_type,
-        DATE(activity_date) as date
+        DATE timestamp) as date
        FROM activity_log 
        WHERE user_id = $1 
-         AND activity_date >= NOW() - INTERVAL '${interval}'
-       GROUP BY activity_type, DATE(activity_date)
+         AND timestamp >= NOW() - INTERVAL '${interval}'
+       GROUP BY activity_type, DATE timestamp)
        ORDER BY date DESC`,
       [userId]
     );
@@ -145,48 +145,3 @@ exports.getActivitySummary = async (req, res, next) => {
     next(error);
   }
 };
-
-
-
-// const db = require('../models/db');
-
-// exports.logActivity = async (req, res, next) => {
-//   try {
-//     const { activity_type, duration, distance, calories_burned } = req.body;
-//     const userId = req.user.user_id;
-    
-//     const result = await db.query(
-//       `INSERT INTO activity_log 
-//         (user_id, activity_type, duration, distance, calories_burned) 
-//        VALUES ($1, $2, $3, $4, $5)
-//        RETURNING activity_id, timestamp`,
-//       [userId, activity_type, duration, distance || null, calories_burned || null]
-//     );
-    
-//     res.status(201).json({
-//       message: 'Activity logged successfully',
-//       activity: result.rows[0]
-//     });
-//   } catch (error) {
-//     next(error);
-//   }
-// };
-
-// exports.getUserActivities = async (req, res, next) => {
-//   try {
-//     const userId = req.user.user_id;
-    
-//     const result = await db.query(
-//       `SELECT activity_id, activity_type, duration, distance, 
-//               calories_burned, timestamp 
-//        FROM activity_log 
-//        WHERE user_id = $1 
-//        ORDER BY timestamp DESC`,
-//       [userId]
-//     );
-    
-//     res.json(result.rows);
-//   } catch (error) {
-//     next(error);
-//   }
-// };

@@ -2,13 +2,15 @@ const express = require('express');
 const pool = require('../models/db');
 const authenticateToken = require('../middleware/auth');
 const router = express.Router();
+const auth = require('../middleware/auth');
 
 // Get user profile
+console.log('✅ Profile router loaded'); 
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const result = await pool.query(
       'SELECT user_id, name, email, age, gender, created_at FROM users WHERE user_id = $1',
-      [req.user.user_id]
+      [req.user.userId]
     );
     
     if (result.rows.length === 0) {
@@ -22,8 +24,10 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-// Update user profile
+// Update user 
+
 router.put('/', authenticateToken, async (req, res) => {
+  console.log('🔥 PUT /profile handler called');
   try {
     const { name, email, age, gender } = req.body;
     
@@ -35,7 +39,7 @@ router.put('/', authenticateToken, async (req, res) => {
     // Check if email is already taken by another user
     const emailCheck = await pool.query(
       'SELECT user_id FROM users WHERE email = $1 AND user_id != $2',
-      [email, req.user.user_id]
+      [email, req.user.userId]
     );
     
     if (emailCheck.rows.length > 0) {
@@ -48,7 +52,7 @@ router.put('/', authenticateToken, async (req, res) => {
        SET name = $1, email = $2, age = $3, gender = $4 
        WHERE user_id = $5 
        RETURNING user_id, name, email, age, gender, created_at`,
-      [name, email, age || null, gender || null, req.user.user_id]
+      [name, email, age || null, gender || null, req.user.userId]
     );
     
     if (result.rows.length === 0) {

@@ -2,12 +2,13 @@ const Goal = require('../models/Goal');
 
 exports.createGoal = async (req, res) => {
   try {
-    const { goal_type, target_value, frequency, reminder_enabled, reminder_time } = req.body;
+    const { goal_type, target_value, frequency, description, reminder_enabled, reminder_time } = req.body;
     const newGoal = await Goal.create({
       user_id: req.user.user_id,
       goal_type,
       target_value,
       frequency,
+      description,
       reminder_enabled,
       reminder_time
     });

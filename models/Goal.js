@@ -1,13 +1,13 @@
 const db = require('../models/db');
 
 class Goal {
-  static async create({ user_id, goal_type, target_value, frequency, reminder_enabled, reminder_time }) {
+  static async create({ user_id, goal_type, target_value, frequency, description, reminder_enabled, reminder_time }) {
     const { rows } = await db.query(
       `INSERT INTO goals 
-       (user_id, goal_type, target_value, frequency, reminder_enabled, reminder_time) 
-       VALUES ($1, $2, $3, $4, $5, $6)
+       (user_id, goal_type, target_value, frequency, description, reminder_enabled, reminder_time) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [user_id, goal_type, target_value, frequency, reminder_enabled, reminder_time]
+      [user_id, goal_type, target_value, frequency, description, reminder_enabled, reminder_time]
     );
     return rows[0];
   }
